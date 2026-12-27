@@ -4,7 +4,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-  <img src="docs/screenshot-light.png" alt="Translatr workspace showing a paragraph on the source sheet and its translation on the result sheet" width="1440" height="900">
+  <img src="docs/screenshot-light.png" alt="Translatr workspace showing a paragraph on the source sheet and its translation on the result sheet">
 </picture>
 
 Privacy-focused, client-side AI translation for OpenAI, Anthropic Claude, or local Ollama models. No sign-in, no backend, and no analytics. Translatr puts a translation workspace directly in your browser: API keys stay in localStorage, and your text goes only to the provider you choose.
