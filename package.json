@@ -1,0 +1,60 @@
+{
+  "name": "translatr",
+  "version": "0.1.0",
+  "description": "Privacy-focused AI translation app. Translate text with OpenAI, Anthropic Claude, or a local Ollama model; no sign-in, no backend, and requests go only to the provider you configure.",
+  "private": true,
+  "license": "MIT",
+  "author": {
+    "name": "RezaLabs",
+    "url": "https://rezalabs.com"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
+    "dev": "vite",
+    "knip": "knip --production --strict",
+    "lint:css": "stylelint \"src/**/*.css\"",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/newsreader": "^5.3.0",
+    "@lucide/svelte": "^1.96.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "@tsconfig/svelte": "^5.0.8",
+    "@types/node": "^24.12.2",
+    "knip": "^6.14.2",
+    "stylelint": "^17.12.0",
+    "stylelint-config-standard": "^40.0.0",
+    "svelte": "^5.55.4",
+    "svelte-check": "^4.4.6",
+    "typescript": "~6.0.2",
+    "vite": "^8.0.10",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "keywords": [
+    "translation",
+    "translator",
+    "proofreading",
+    "openai",
+    "anthropic",
+    "claude",
+    "ollama",
+    "privacy",
+    "svelte",
+    "client-side"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rezalabs/translatr.git"
+  },
+  "homepage": "https://rezalabs.github.io/translatr/",
+  "sideEffects": false
+}

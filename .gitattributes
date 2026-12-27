@@ -1,0 +1,5 @@
+# Store every text file with LF and check it out with LF on every system.
+* text=auto eol=lf
+
+# Binary formats: no line-ending conversion, no text diff, no line merge.
+*.png binary

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Translatr - Privacy-focused AI Translation</title>
+    <meta
+      name="description"
+      content="A private, client-side translation workspace for OpenAI, Anthropic Claude, and local Ollama models. No account and no backend."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#9db2ff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Apply saved display choices before first paint, so the page never
+         flashes the wrong theme, bench colour, or text size. src/lib/display.ts
+         owns the same values once the app has loaded. -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        function read(key, allowed, fallback) {
+          try {
+            var stored = localStorage.getItem(key);
+            return allowed.indexOf(stored) === -1 ? fallback : stored;
+          } catch {
+            // localStorage can throw in privacy modes; the defaults still apply.
+            return fallback;
+          }
+        }
+        function matches(query) {
+          return window.matchMedia(query).matches;
+        }
+        var theme = read('theme', ['light', 'dark'], 'system');
+        root.classList.toggle(
+          'dark',
+          theme === 'dark' || (theme === 'system' && matches('(prefers-color-scheme: dark)')),
+        );
+        root.dataset.mode = read('mode', ['clarity', 'tone', 'proofread'], 'translate');
+        root.dataset.textSize = read('textSize', ['small', 'large', 'huge'], 'medium');
+        root.dataset.motion =
+          read('motion', ['reduced'], '') || matches('(prefers-reduced-motion: reduce)')
+            ? 'reduced'
+            : 'full';
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

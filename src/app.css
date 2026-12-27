@@ -1,0 +1,733 @@
+/*
+ * Design system for Translatr. Imported once by src/main.ts.
+ *
+ * One rule runs through everything here: if you can press it, it is a type
+ * block; if you can read it, it is paper. Blocks have a face, an edge, and
+ * travel. Paper lies flat. The bench under both takes the colour of the mode.
+ *
+ * Components use the semantic tokens and the shared classes below, and keep
+ * only their own layout in scoped Svelte styles.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Typography: a book serif for the user's language, a grotesque for the
+     interface. Archivo's width axis carries the display voice: long names are
+     set narrower to fit the line, as a printer would choose a narrower cut. */
+  --font-text:
+    'Newsreader Variable', 'Iowan Old Style', 'Noto Serif', 'Georgia', 'Yu Mincho',
+    'Hiragino Mincho ProN', 'Songti SC', serif;
+  --font-ui: 'Archivo Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 21px;
+  --text-display: clamp(19px, 1.9vw, 25px);
+
+  /* The text on both sheets, set by the text size preference. It never drops
+     below 16px, so iOS does not zoom when a field takes focus. */
+  --text-field: 19px;
+  --text-input: 16px;
+
+  /* Spacing, on a 4px step */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Geometry: paper is cut nearly square, blocks are worn round. */
+  --radius-paper: 5px;
+  --radius-block: 10px;
+  --radius-sort: 9px;
+  --rule: 1px;
+  --rule-heavy: 2px;
+  --keyline: 1.5px;
+  --focus-width: 3px;
+
+  /* How far a block stands off the bench, and so how far it travels. */
+  --block-travel: 4px;
+  --control-height: 38px;
+  --control-height-touch: 44px;
+  --field-height: 44px;
+  --sort-size: 50px;
+  --container: 1320px;
+  --gutter: clamp(14px, 3.2vw, 36px);
+  --sheet-pad: 22px;
+  --sheet-gap: 20px;
+
+  /* Motion. Reduced motion sets every duration to zero further down, and all
+     movement, in CSS and in JavaScript, is timed by these tokens. */
+  --duration-fast: 120ms;
+  --duration-base: 220ms;
+  --duration-slow: 420ms;
+  --duration-loop: 2400ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Ink. Prussian blue was the accent; now it prints everything. */
+  --color-ink: #12213f;
+  --color-ink-muted: #44506c;
+  --color-ink-subtle: #5a6580;
+
+  /* Paper */
+  --color-paper: #ffffff;
+  --color-paper-sunken: #eff1f7;
+  --color-paper-hover: #e6eaf4;
+  --color-line: #d5dae6;
+  --color-line-strong: #747f99;
+
+  /* The filled action: an ink block standing on the mode's colour. */
+  --color-action: #12213f;
+  --color-action-hover: #1e3462;
+  --color-on-action: #ffffff;
+  --color-block: #ffffff;
+  --color-block-on-paper: #eff1f7;
+  --color-block-edge: #b7c0d6;
+  --color-focus: #12213f;
+
+  /* One hue per mode: block face, block edge, and the text on it. */
+  --translate-face: #9db2ff;
+  --translate-edge: #6c86e8;
+  --clarity-face: #ffd04f;
+  --clarity-edge: #d59f1c;
+  --tone-face: #ffa3ba;
+  --tone-edge: #de6c8a;
+  --proofread-face: #7ddcae;
+  --proofread-edge: #48b182;
+  --color-on-hue: #12213f;
+
+  /* Status */
+  --color-danger: #b01c2e;
+  --color-danger-hover: #8f1424;
+  --color-danger-bg: #ffe9ea;
+  --color-on-danger: #ffffff;
+  --color-warning: #744703;
+  --color-warning-bg: #fff1cf;
+  --color-success: #0b6b4b;
+  --color-success-bg: #d9f6e8;
+
+  /* Elevation: a second sheet under the first, then soft weight. */
+  --shadow-paper: 0 5px 0 -2px var(--color-under-sheet), 0 22px 34px -26px rgb(18 33 63 / 60%);
+  --shadow-overlay: 0 30px 70px -20px rgb(18 33 63 / 50%), 0 2px 8px rgb(18 33 63 / 14%);
+  --color-scrim: #12213f;
+  --scrim-strength: 46%;
+  --scrim-light-strength: 22%;
+
+  /* Translate is the default mode; the attribute below switches the rest. */
+  --color-bench: var(--translate-face);
+  --color-mode-edge: var(--translate-edge);
+  --color-mode-strong: #2a46c8;
+  --color-stock: #f1f4ff;
+  --color-under-sheet: #d9e1ff;
+}
+
+:root[data-mode='clarity'] {
+  --color-bench: var(--clarity-face);
+  --color-mode-edge: var(--clarity-edge);
+  --color-mode-strong: #7a5100;
+  --color-stock: #fff8e2;
+  --color-under-sheet: #ffecb3;
+}
+
+:root[data-mode='tone'] {
+  --color-bench: var(--tone-face);
+  --color-mode-edge: var(--tone-edge);
+  --color-mode-strong: #b01d49;
+  --color-stock: #fff1f4;
+  --color-under-sheet: #ffd9e2;
+}
+
+:root[data-mode='proofread'] {
+  --color-bench: var(--proofread-face);
+  --color-mode-edge: var(--proofread-edge);
+  --color-mode-strong: #0b6b4b;
+  --color-stock: #ebfaf3;
+  --color-under-sheet: #c9f2df;
+}
+
+/* Dark: the lamp goes down, the bench stays coloured. Ink and paper trade
+   places, and the bright hues move from the bench onto the accents. */
+:root.dark {
+  color-scheme: dark;
+
+  --color-ink: #edf0fa;
+  --color-ink-muted: #b9c2da;
+  --color-ink-subtle: #9ca7c4;
+  --color-paper: #141c32;
+  --color-paper-sunken: #0d1426;
+  --color-paper-hover: #202b49;
+  --color-line: #2c3857;
+  --color-line-strong: #7f8bab;
+  --color-action: #edf0fa;
+  --color-action-hover: #ffffff;
+  --color-on-action: #12213f;
+  --color-block: #26345f;
+  --color-block-on-paper: #26345f;
+  --color-block-edge: #05091a;
+  --color-focus: #edf0fa;
+  --translate-face: #2a3f9c;
+  --translate-edge: #16245f;
+  --clarity-face: #7a5700;
+  --clarity-edge: #452f00;
+  --tone-face: #8f2a4c;
+  --tone-edge: #54132a;
+  --proofread-face: #14624a;
+  --proofread-edge: #07382a;
+  --color-on-hue: #ffffff;
+  --color-danger: #ff8f98;
+  --color-danger-hover: #ffb1b7;
+  --color-danger-bg: #431a26;
+  --color-on-danger: #12213f;
+  --color-warning: #ffd04f;
+  --color-warning-bg: #3a2e12;
+  --color-success: #7ddcae;
+  --color-success-bg: #133729;
+  --shadow-paper: 0 5px 0 -2px var(--color-under-sheet), 0 22px 34px -26px rgb(0 0 0 / 90%);
+  --shadow-overlay: 0 30px 70px -20px rgb(0 0 0 / 80%), 0 0 0 1px var(--color-line);
+  --color-scrim: #030610;
+  --scrim-strength: 66%;
+  --scrim-light-strength: 40%;
+  --color-bench: #1b2a6b;
+  --color-mode-edge: #6c86e8;
+  --color-mode-strong: #a9bbff;
+  --color-stock: #18223f;
+  --color-under-sheet: #0e1736;
+}
+
+:root.dark[data-mode='clarity'] {
+  --color-bench: #4a3500;
+  --color-mode-edge: #d59f1c;
+  --color-mode-strong: #ffd04f;
+  --color-stock: #212432;
+  --color-under-sheet: #2b1f02;
+}
+
+:root.dark[data-mode='tone'] {
+  --color-bench: #5e1832;
+  --color-mode-edge: #de6c8a;
+  --color-mode-strong: #ffa9bf;
+  --color-stock: #261f37;
+  --color-under-sheet: #370d1c;
+}
+
+:root.dark[data-mode='proofread'] {
+  --color-bench: #0b4231;
+  --color-mode-edge: #48b182;
+  --color-mode-strong: #7ddcae;
+  --color-stock: #132a35;
+  --color-under-sheet: #05261c;
+}
+
+:root[data-text-size='small'] {
+  --text-field: 16px;
+}
+
+:root[data-text-size='large'] {
+  --text-field: 23px;
+}
+
+:root[data-text-size='huge'] {
+  --text-field: 28px;
+}
+
+/* display.ts sets this for the system preference as well as the one in
+   Settings, so reduced motion has a single switch. */
+:root[data-motion='reduced'] {
+  --duration-fast: 0ms;
+  --duration-base: 0ms;
+  --duration-slow: 0ms;
+  --duration-loop: 0ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-gutter: stable;
+  background: var(--color-bench);
+}
+
+/* An open dialog locks the page's scroll. Its backdrop cannot reach the strip
+   kept free for the scrollbar, so the strip dims with it: the root's colour
+   shows only there, because the body paints the bench everywhere else. */
+html:has(dialog[open]) {
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-bench), var(--color-scrim) var(--scrim-strength));
+}
+
+html:has(dialog.tray[open]) {
+  background: color-mix(in srgb, var(--color-bench), var(--color-scrim) var(--scrim-light-strength));
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100dvh;
+  background: var(--color-bench);
+  transition: background-color var(--duration-slow) var(--ease-out);
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  font-synthesis: none;
+  line-height: 1.5;
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* The mount node doubles as the page shell so there is only one layout root. */
+#app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--container);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-block: var(--space-2) var(--space-3);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font: inherit;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-stretch: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+input,
+select,
+textarea {
+  color: var(--color-ink);
+  font: inherit;
+}
+
+::placeholder {
+  color: var(--color-ink-subtle);
+  opacity: 100%;
+}
+
+option {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+a {
+  color: var(--color-mode-strong);
+  text-underline-offset: 3px;
+}
+
+svg {
+  flex-shrink: 0;
+}
+
+:where(a, button, input, select, textarea, summary, dialog, [tabindex]):focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-mode-strong);
+  color: var(--color-paper);
+}
+
+* {
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+/* Paper */
+
+.sheet {
+  border-radius: var(--radius-paper);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-paper);
+}
+
+/* Type blocks. The edge is a hard shadow, so pressing a block moves one small
+   element and repaints nothing else. */
+
+.block {
+  --face: var(--color-block);
+  --edge: var(--color-block-edge);
+  --on-face: var(--color-ink);
+  --travel: var(--block-travel);
+
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: var(--control-height);
+  min-height: var(--control-height);
+  margin-bottom: var(--travel);
+  padding: var(--space-1) 14px;
+  border-radius: var(--radius-block);
+  background: var(--face);
+  box-shadow: 0 var(--travel) 0 var(--edge);
+  color: var(--on-face);
+  font-size: var(--text-md);
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .block:hover:not(:disabled, .is-set) {
+    transform: translateY(-2px);
+    box-shadow: 0 calc(var(--travel) + 2px) 0 var(--edge);
+  }
+}
+
+.block:active:not(:disabled, .is-set),
+.block.is-set {
+  transform: translateY(calc(var(--travel) - 1px));
+  box-shadow: 0 1px 0 var(--edge);
+}
+
+.block:disabled,
+fieldset:disabled .block {
+  cursor: not-allowed;
+}
+
+.block:disabled {
+  --face: var(--color-paper-sunken);
+  --on-face: var(--color-ink-subtle);
+  --edge: var(--color-line);
+}
+
+/* On bare paper a block needs a tone of its own to stand out from the sheet. */
+.sheet .block,
+dialog .block {
+  --face: var(--color-block-on-paper);
+}
+
+/* Tinted stock is already off-white, so its blocks go back to white. */
+.sheet.tinted .block:not(:disabled, .is-done) {
+  --face: var(--color-block);
+}
+
+.block.is-ink,
+.sheet .block.is-ink,
+dialog .block.is-ink {
+  --face: var(--color-action);
+  --on-face: var(--color-on-action);
+  --edge: var(--color-mode-edge);
+}
+
+.block.is-ink:hover:not(:disabled) {
+  --face: var(--color-action-hover);
+}
+
+.sheet .block:disabled,
+dialog .block:disabled,
+.sheet .block.is-ink:disabled,
+dialog .block.is-ink:disabled {
+  --face: var(--color-paper-sunken);
+  --on-face: var(--color-ink-subtle);
+  --edge: var(--color-line);
+}
+
+.sheet .block.is-done,
+dialog .block.is-done {
+  --face: var(--color-success-bg);
+  --on-face: var(--color-success);
+}
+
+.sheet .block.is-danger,
+dialog .block.is-danger {
+  --face: var(--color-danger-bg);
+  --on-face: var(--color-danger);
+}
+
+.block.is-icon {
+  padding-inline: 0;
+}
+
+/* The keyline from the Translatr mark, cut into the blocks that matter most:
+   the mark, the language sorts, and the action. */
+.has-keyline::after {
+  position: absolute;
+  inset: 3px;
+  border: var(--keyline) solid currentcolor;
+  border-radius: calc(var(--radius-block) - 3px);
+  content: '';
+  opacity: 38%;
+  pointer-events: none;
+}
+
+.has-keyline:disabled::after {
+  opacity: 14%;
+}
+
+/* A set of blocks where exactly one is pressed in. Native radios give arrow
+   keys and a single tab stop for free; the label is the block. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.block > input[type='radio'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0%;
+  cursor: inherit;
+}
+
+.block:has(> input:focus-visible) {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* Quiet icon buttons on paper: tools, not actions, so they stay flat until touched. */
+.tool {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border-radius: var(--radius-block);
+  color: var(--color-ink-muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.tool:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--color-paper-hover);
+  color: var(--color-ink);
+}
+
+.tool:active:not(:disabled, [aria-disabled='true']) {
+  transform: scale(0.9);
+}
+
+.tool:disabled,
+.tool[aria-disabled='true'] {
+  color: var(--color-line-strong);
+  cursor: not-allowed;
+}
+
+.tool.is-on,
+.tool.is-on:hover:not(:disabled) {
+  background: var(--color-mode-strong);
+  color: var(--color-paper);
+}
+
+/* Form fields: writable, so they are paper with a drawn edge. */
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: var(--text-md);
+  font-weight: 650;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--field-height);
+  padding: var(--space-2) var(--space-3);
+  border: var(--rule-heavy) solid var(--color-line-strong);
+  border-radius: var(--radius-paper);
+  background: var(--color-paper);
+  font-family: var(--font-ui);
+  font-size: var(--text-input);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.input:hover {
+  border-color: var(--color-ink);
+}
+
+.input:focus-visible {
+  border-color: var(--color-mode-strong);
+  outline-offset: 1px;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.input-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-shell > .tool {
+  position: absolute;
+  right: 3px;
+}
+
+.input-shell > .input {
+  padding-right: calc(var(--control-height) + var(--space-3));
+}
+
+select.input {
+  appearance: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.input-shell > .chevron {
+  position: absolute;
+  right: var(--space-3);
+  display: flex;
+  color: var(--color-ink-muted);
+  pointer-events: none;
+}
+
+.helper {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.helper.is-error {
+  color: var(--color-danger);
+  font-weight: 650;
+}
+
+.helper.is-warning {
+  color: var(--color-warning);
+  font-weight: 650;
+}
+
+.link-button {
+  padding: var(--space-1) 0;
+  color: var(--color-mode-strong);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.link-button:hover {
+  color: var(--color-ink);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 2px 6px 3px;
+  border-radius: 5px;
+  background: var(--color-paper-sunken);
+  box-shadow: 0 2px 0 var(--color-block-edge);
+  color: var(--color-ink-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* Visually hidden but available to assistive technology. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 10;
+  transform: translateY(-300%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+@media (width <= 760px) {
+  :root {
+    --control-height: var(--control-height-touch);
+    --sheet-pad: 16px;
+    --sheet-gap: 14px;
+    --sort-size: 46px;
+  }
+}
+
+/* Forced colours drop fills and shadows, which is all a block is made of.
+   Outline the shapes, and show the pressed one in the system highlight. */
+@media (forced-colors: active) {
+  :where(a, button, input, select, textarea, summary, dialog, [tabindex]):focus-visible {
+    outline-color: Highlight;
+  }
+
+  .block,
+  .sheet,
+  .tool,
+  kbd {
+    border: var(--rule) solid ButtonBorder;
+  }
+
+  .block.is-set,
+  .tool.is-on {
+    border: var(--rule-heavy) solid Highlight;
+    color: Highlight;
+    forced-color-adjust: none;
+    background: Canvas;
+  }
+}
