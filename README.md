@@ -1,6 +1,6 @@
 # Translatr
 
-[![CI](https://github.com/rezalabs/translatr/actions/workflows/ci.yml/badge.svg)](https://github.com/rezalabs/translatr/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/github/license/rezalabs/translatr)](./LICENSE)
+[![CI](https://github.com/rezalabs/translatr/actions/workflows/ci.yml/badge.svg)](https://github.com/rezalabs/translatr/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/github/license/rezalabs/translatr?branch=main)](./LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
